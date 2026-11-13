@@ -10,6 +10,10 @@
     # Drop this input once the regular package sets support both requirements.
     nixpkgs-ollama.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Atuin 18.24.8 (agent-session sync) for amunoz on Oppy. Pinned to the
+    # nixpkgs revision that introduced it, so the rest of the system is unchanged.
+    nixpkgs-atuin.url = "github:nixos/nixpkgs/103ab010c78eba0117a5ab6ad392887bdb4b653e";
+
     # flake-parts
     flake-parts = {
       url = "github:hercules-ci/flake-parts";

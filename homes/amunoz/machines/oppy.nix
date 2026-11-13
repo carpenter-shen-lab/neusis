@@ -16,12 +16,24 @@
     ../configs/t3code
   ];
 
-  # Reuse the personal configuration, but select Atuin from Neusis's newer
-  # package set rather than the personal/Moby pin. The stable package predates
-  # migrations already present in this user's history database.
+  # Reuse the personal configuration, but select Atuin 18.24.8 (agent-session
+  # sync) from a pinned nixpkgs. Older packages predate migrations already
+  # present in this user's history database, so never select an older Atuin.
   programs.atuin.package = lib.mkForce (
-    inputs.nixpkgs-ollama.legacyPackages.${pkgs.stdenv.hostPlatform.system}.atuin
+    inputs.nixpkgs-atuin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.atuin
   );
+
+  # Match the settings already live on Oppy, Spirit and Karkinos: sync shell
+  # history and agent conversations every five minutes; never capture tool
+  # arguments/results.
+  programs.atuin.settings = {
+    filter_mode = "global";
+    daemon.sync_frequency = 300;
+    threads = {
+      capture = true;
+      capture_tools = false;
+    };
+  };
 
   # A previous targeted Home Manager rollout left this path ahead of the user
   # profile. Manage it here too so it cannot diverge from the daemon's package.
