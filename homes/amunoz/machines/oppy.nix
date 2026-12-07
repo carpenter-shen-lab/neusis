@@ -5,6 +5,11 @@
   pkgs,
   ...
 }:
+let
+  atuinMcp = pkgs.writeShellScriptBin "atuin-mcp" ''
+    exec ${lib.getExe config.programs.atuin.package} mcp "$@"
+  '';
+in
 {
   # Sourced from afermg/nixos-config through the `amunoz-nixos-config` input.
   # The exported Oppy profile includes the shared personal configuration plus
@@ -17,6 +22,10 @@
   ];
 
   services.pi-msg.enable = lib.mkForce false;
+
+  home.packages = [ atuinMcp ];
+  home.file.".local/bin/atuin-mcp".source = "${atuinMcp}/bin/atuin-mcp";
+  systemd.user.services.atuin-daemon.Unit.Requires = lib.mkForce [ "atuin-daemon.socket" ];
 
   # Reuse the personal configuration, but select Atuin 18.24.8 (agent-session
   # sync) from a pinned nixpkgs. Older packages predate migrations already
