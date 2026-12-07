@@ -5,10 +5,15 @@
   pkgs,
   ...
 }:
+let
+  atuinMcp = pkgs.writeShellScriptBin "atuin-mcp" ''
+    exec ${lib.getExe config.programs.atuin.package} mcp "$@"
+  '';
+in
 {
   # Sourced from afermg/nixos-config through the `amunoz-nixos-config` input.
   # The exported Oppy profile includes the shared personal configuration plus
-  # host-specific secrets and services such as Pi-msg, so this file intentionally
+  # host-specific secrets and services, so this file intentionally
   # does not duplicate that wiring or import Neusis's common Home Manager modules.
   imports = [
     ../configs/agent-clis
@@ -16,12 +21,15 @@
     ../configs/t3code
   ];
 
+  services.pi-msg.enable = lib.mkForce false;
+
   home.packages = [
     pkgs.awscli2
-    (pkgs.writeShellScriptBin "atuin-mcp" ''
-      exec ${lib.getExe config.programs.atuin.package} mcp "$@"
-    '')
+    atuinMcp
   ];
+
+  home.file.".local/bin/atuin-mcp".source = "${atuinMcp}/bin/atuin-mcp";
+  systemd.user.services.atuin-daemon.Unit.Requires = lib.mkForce [ "atuin-daemon.socket" ];
 
   programs.atuin = {
     package = lib.mkForce (

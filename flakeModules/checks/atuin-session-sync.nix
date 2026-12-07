@@ -33,7 +33,12 @@
                 home.xdg.configFile."systemd/user/atuin-daemon.service.d/10-home-manager-package.conf".text
             )
             && builtins.elem "atuin-mcp" packageNames
-            && builtins.elem "awscli2" packageNames;
+            && lib.hasSuffix "/bin/atuin-mcp" (toString home.home.file.".local/bin/atuin-mcp".source)
+            && home.systemd.user.services.atuin-daemon.Unit.Requires == [ "atuin-daemon.socket" ]
+            && builtins.elem "awscli2" packageNames
+            && !(home.systemd.user.services ? pi-msg)
+            && !(home.age.secrets ? pi-msg)
+            && !(builtins.any (name: lib.hasPrefix "pi-msg" name) packageNames);
         in
         {
           atuin-session-sync =
