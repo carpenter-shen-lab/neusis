@@ -8,13 +8,15 @@
 {
   # Sourced from afermg/nixos-config through the `amunoz-nixos-config` input.
   # The exported Oppy profile includes the shared personal configuration plus
-  # host-specific secrets and services such as Pi-msg, so this file intentionally
+  # host-specific secrets and services, so this file intentionally
   # does not duplicate that wiring or import Neusis's common Home Manager modules.
   imports = [
     ../configs/agent-clis
     inputs.amunoz-nixos-config.homeModules."amunoz-oppy"
     ../configs/t3code
   ];
+
+  services.pi-msg.enable = lib.mkForce false;
 
   home.packages = [
     pkgs.awscli2

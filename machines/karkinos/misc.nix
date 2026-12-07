@@ -55,7 +55,6 @@ in
   services.ollama = {
     enable = true;
     package = ollamaPkgs.ollama-cuda;
-    acceleration = "cuda";
     models = "/work/tools/ollama";
     host = "0.0.0.0";
     port = 11434;

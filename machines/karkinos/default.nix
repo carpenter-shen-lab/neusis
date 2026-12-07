@@ -40,6 +40,7 @@
 
     # common config
     ../common/system.nix
+    ../common/globus-cli.nix
     ../common/networking.nix
     ../common/gpu/nvidia_dc.nix
     ../common/substituters.nix

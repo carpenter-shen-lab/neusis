@@ -80,6 +80,36 @@ Run the focused regression checks without activating a system:
 nix build .#checks.x86_64-linux.switch-safety --no-link
 ```
 
+### Fleet Globus CLI rollout
+
+Oppy, Spirit, and Karkinos share a pinned Globus CLI package until the fleet's
+locked nixpkgs provides 3.45.0 or newer. Verify the replacement package and keep
+the version assertion when retiring the temporary package. Do not refresh the
+fleet lock just to update Globus unless the candidate actually contains the fix.
+
+Build each host's closure without switching. From a checkout containing the
+rollout change, run:
+
+```bash
+for host in oppy spirit karkinos; do
+  nix build --no-link --print-out-paths "path:$PWD#nixosConfigurations.$host.config.system.build.toplevel" || break
+done
+```
+
+Review each candidate's changes against that host's `/run/current-system` with
+`nix store diff-closures` before activation. Keep unrelated system changes out
+of this rollout. Review changed systemd units and compare any integrated Home
+Manager generation with the live home configuration, including standalone
+overrides, before accepting the candidate. Switch one host at a time in a
+maintenance window with the hostname guard enabled. Karkinos's flake output is
+`karkinos`; its expected kernel hostname is `GPFDA-11A`.
+
+After each switch, verify `/run/current-system/sw/bin/globus --version` and the
+host's migration service health before proceeding. Check the system path
+explicitly because a user-profile Globus CLI can shadow it. BRIM's coordinator
+uses a separate patched virtual environment; no Globus logout or consent
+revocation is part of this rollout. Record the prior generation for rollback.
+
 ## Updating your own home-manager profile
 
 ### Optional shell history tooling
