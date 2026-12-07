@@ -31,10 +31,11 @@ no fallback units, the user authorized deleting the obsolete masks, drop-ins,
 timer enablement, helper, runtime credentials, and dedicated local state. No new
 archive was created. Ordinary Pi agent sessions were not removed.
 
-The main-branch compatibility override disables pi-msg against the existing
-locked personal-config input. When advancing that input to the retirement
-change, remove the override too: the retired module no longer declares that
-option. Keep the absence assertions in the Atuin configuration check.
+Main now consumes personal-config retirement commit
+`12707181417762ca871c6ddaa242d7b591998c64`; its temporary pi-msg force-disable
+was removed together with that input update. The absence assertions remain in
+the Atuin configuration check. Historical gen86/gen87 deployment branches keep
+their older input and compatibility override; they are not rewritten.
 
 ## Narrow Atuin cleanup successor
 
