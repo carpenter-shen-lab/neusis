@@ -21,8 +21,6 @@ in
     ../configs/t3code
   ];
 
-  services.pi-msg.enable = lib.mkForce false;
-
   home.packages = [
     pkgs.awscli2
     atuinMcp
