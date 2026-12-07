@@ -5,6 +5,11 @@
   pkgs,
   ...
 }:
+let
+  atuinMcp = pkgs.writeShellScriptBin "atuin-mcp" ''
+    exec ${lib.getExe config.programs.atuin.package} mcp "$@"
+  '';
+in
 {
   # Sourced from afermg/nixos-config through the `amunoz-nixos-config` input.
   # The exported Oppy profile includes the shared personal configuration plus
@@ -20,10 +25,11 @@
 
   home.packages = [
     pkgs.awscli2
-    (pkgs.writeShellScriptBin "atuin-mcp" ''
-      exec ${lib.getExe config.programs.atuin.package} mcp "$@"
-    '')
+    atuinMcp
   ];
+
+  home.file.".local/bin/atuin-mcp".source = "${atuinMcp}/bin/atuin-mcp";
+  systemd.user.services.atuin-daemon.Unit.Requires = lib.mkForce [ "atuin-daemon.socket" ];
 
   programs.atuin = {
     package = lib.mkForce (
