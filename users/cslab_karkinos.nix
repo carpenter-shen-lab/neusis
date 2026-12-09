@@ -11,12 +11,11 @@
         ../homes/ank/id2_ed25519.pub
       ];
       homeModules = {
-        oppy = [
-          ../homes/ank/machines/oppy.nix
-        ];
-        karkinos = [
-          ../homes/ank/machines/karkinos.nix
-        ];
+        # Home Manager for this user is applied from leoank/neusis.
+        # Keep the account and SSH key in neusis, but do not create a
+        # home-manager.users.ank profile during system rebuilds.
+        oppy = null;
+        karkinos = null;
       };
     }
     {
