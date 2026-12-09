@@ -68,6 +68,7 @@
       sshKeys = [
         ../homes/rshen/id_ed25519.pub
         ../homes/rshen/id_ed25519_mbp_purdue.pub
+        ../homes/rshen/id_ed25519_karkinos.pub
       ];
       homeModules = {
         oppy = [
