@@ -11,9 +11,10 @@
         ../homes/ank/id2_ed25519.pub
       ];
       homeModules = {
-        spirit = [
-          ../homes/ank/machines/spirit.nix
-        ];
+        # Home Manager for this user is applied from leoank/neusis.
+        # Keep the account and SSH key in neusis, but do not create a
+        # home-manager.users.ank profile during system rebuilds.
+        spirit = null;
       };
     }
     {
