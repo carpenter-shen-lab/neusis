@@ -64,6 +64,42 @@ root-only `/var/lib/grafana-secrets/secret-key` and loaded through systemd
 credentials. Consistent SQLite/config/key backups were taken before reboot.
 No key rotation or database re-encryption was performed.
 
+### Grafana recovery on Karkinos
+
+Karkinos's later upgrade did not provision this key. If Grafana fails in
+`CREDENTIALS`, preserve the old encryption key rather than generating a new
+one. Locate the legacy configuration by following `ExecStart` in
+`etc/systemd/system/grafana.service` in the last working system generation
+(354 on Karkinos), then finding the start script's `-config` argument. Verify
+that this is the deployed Nix-generated INI and that no service environment or
+drop-in overrides `GF_SECURITY_SECRET_KEY`. Do not print the INI or key.
+
+On the Grafana host, as root, stop Grafana, create a root-private backup of the
+SQLite database (including any WAL or journal sidecars) and the legacy INI,
+then install the original key. Set `legacy_ini` to the verified `-config` path
+and run this in Bash from a checkout with the recovery helper:
+
+```sh
+set -eu
+test -s "$legacy_ini"
+test -s /var/lib/grafana/data/grafana.db
+umask 077
+systemctl stop grafana.service
+backup=$(mktemp -d /var/lib/grafana-recovery.XXXXXX)
+cp -- "$legacy_ini" "$backup/legacy.ini"
+for file in /var/lib/grafana/data/grafana.db*; do
+    cp -- "$file" "$backup/"
+done
+python3 scripts/upgrade/grafana-legacy-key.py "$backup/legacy.ini"
+systemctl reset-failed grafana.service
+systemctl start grafana.service
+curl --fail --silent --show-error http://127.0.0.1:3000/api/health
+```
+
+The helper refuses provider expressions and will not replace an existing key.
+Keep the backup root-only and out of Git; an application rollback must restore
+the pre-upgrade database and matching key together.
+
 Promtail's journal positions were copied through its live PrivateTmp namespace.
 `scripts/upgrade/alloy-journal-position.py` converted each preserved copy into
 Alloy's corrected checkpoint format, installed inside its actual
