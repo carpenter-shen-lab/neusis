@@ -1507,6 +1507,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-security": {
+      "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      }
+    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1775423009,
@@ -1809,6 +1825,7 @@
         "nixpkgs": "nixpkgs_7",
         "nixpkgs-atuin": "nixpkgs-atuin_2",
         "nixpkgs-ollama": "nixpkgs-ollama",
+        "nixpkgs-security": "nixpkgs-security",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
         "overleaf-nix": "overleaf-nix",

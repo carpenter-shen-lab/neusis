@@ -56,7 +56,7 @@ in
     enable = true;
     package = ollamaPkgs.ollama-cuda;
     models = "/work/tools/ollama";
-    host = "0.0.0.0";
+    host = "127.0.0.1";
     port = 11434;
     environmentVariables = {
       OLLAMA_CONTEXT_LENGTH = "262144";

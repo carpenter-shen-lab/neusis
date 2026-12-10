@@ -108,9 +108,9 @@ Custom packages in `pkgs/`:
 The system supports four user types defined in `lib/neusisOS.nix`:
 
 1. **Admins** (`mkAdmin`): Full privileges with wheel group, networkmanager, libvirtd, docker, podman access
-2. **Regulars** (`mkRegular`): Standard users with libvirtd, docker, podman access (no wheel/sudo)
+2. **Regulars** (`mkRegular`): Standard users with no privileged supplementary groups by default; rootless Podman remains available. Additional groups require explicit configuration.
 3. **Locked** (`mkLocked`): Account exists with data preserved but cannot login (shell set to nologin, password locked with "!")
-4. **Guests** (`mkGuest`): Minimal privileges with basic input, podman, docker access
+4. **Guests** (`mkGuest`): Minimal privileges with no supplementary groups by default; no rootful container or system libvirt management access
 
 User definitions are merged from `users/*.nix` files via `mergeUserConfigs` in `users/all.nix`. Each user config specifies:
 - `username`, `fullName`, `shell`

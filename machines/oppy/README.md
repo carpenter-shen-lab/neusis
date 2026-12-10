@@ -69,7 +69,7 @@ Oppy imports 12 shared modules used across all neusis machines:
 
 ```
 ../common/
-├── networking.nix          # NetworkManager enabled, firewall disabled
+├── networking.nix          # NetworkManager and scoped default-deny firewall
 ├── gpu/
 │   └── nvidia_dc.nix       # Driver 535.x, persistence mode, GSP firmware (H100 NVL)
 ├── substituters.nix        # Binary caches: devenv, cuda-maintainers, nix-gaming, ai

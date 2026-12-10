@@ -122,7 +122,7 @@ in
   config = mkIf cfg.enable {
 
     # make the tailscale command usable to users
-    environment.systemPackages = [ pkgs.tailscale ];
+    environment.systemPackages = [ config.services.tailscale.package ];
 
     systemd.services.tailscaled-autoconnect.enable = mkIf (!cfg.autoEnroll) false;
 

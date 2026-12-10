@@ -46,6 +46,20 @@
   # See machines/oppy/INCIDENT-2026-09-18-wedged-switch.md.
   systemd.services.libvirt-guests.serviceConfig.TimeoutStopSec = lib.mkDefault 300;
 
+  systemd.sockets.podman.socketConfig.SocketGroup = lib.mkForce "wheel";
+  systemd.sockets.podman.socketConfig.SocketMode = lib.mkForce "0660";
+
+  security.polkit.extraConfig = lib.mkBefore ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.libvirt.unix.manage") {
+        if (subject.user == "root" || subject.isInGroup("wheel")) {
+          return polkit.Result.YES;
+        }
+        return polkit.Result.NO;
+      }
+    });
+  '';
+
   environment.extraInit = ''
     if [ -z "$DOCKER_HOST" -a -n "$XDG_RUNTIME_DIR" ]; then
       export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
