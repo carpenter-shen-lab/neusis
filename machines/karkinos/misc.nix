@@ -63,6 +63,12 @@ in
     };
   };
 
+  systemd.services.ollama = {
+    requires = [ "zfs-mount.service" ];
+    after = [ "zfs-mount.service" ];
+    unitConfig.AssertPathIsMountPoint = "/work/tools";
+  };
+
   nixpkgs.config.sunshine.cudaSupport = true;
 
   # Karkinos-specific packages (base packages in common/system.nix)
