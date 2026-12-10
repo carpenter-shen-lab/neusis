@@ -5,6 +5,7 @@
       username = "ank";
       fullName = "Ankur Kumar";
       shell = "zsh";
+      linger = true;
       sshKeys = [
         ../homes/ank/id_rsa.pub
         ../homes/ank/id_ed25519.pub
