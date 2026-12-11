@@ -138,6 +138,12 @@ switch, review `dry-activate`, preserve existing runtime overrides and account
 UIDs, arm a timed rollback, and verify a fresh SSH connection, NFS, and private
 ingress before cancelling rollback. Do not deploy unrelated dirty-checkout work.
 
+Run `nix build .#checks.x86_64-linux.deployment-preservation --no-link` to
+check Spirit's preserved account/key/UID, Oppy's personal activation safeguards,
+and Karkinos's GUID-verified ZFS import and Ollama mount ordering. These checks
+complement, rather than replace, comparison against each host's active source
+and a privileged dry-activation before deployment.
+
 ## Updating your own home-manager profile
 
 ### Optional shell history tooling

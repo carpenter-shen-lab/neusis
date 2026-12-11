@@ -6,6 +6,7 @@
   ...
 }:
 let
+  hindsightClient = "${inputs.amunoz-nixos-config.outPath}/modules/shared/config/hindsight";
   atuinMcp = pkgs.writeShellScriptBin "atuin-mcp" ''
     exec ${lib.getExe config.programs.atuin.package} mcp "$@"
   '';
@@ -20,6 +21,17 @@ in
     inputs.amunoz-nixos-config.homeModules."amunoz-oppy"
     ../configs/t3code
   ];
+
+  home.file.".ssh/config".enable = lib.mkForce false;
+  xdg.configFile."oama/config.yaml".enable = lib.mkForce false;
+  home.file.".local/share/hindsight-client/hindsight.ts".source =
+    lib.mkForce "${hindsightClient}/hindsight.ts";
+  home.file.".local/share/hindsight-client/hindsight-memory.mjs".source =
+    lib.mkForce "${hindsightClient}/hindsight-memory.mjs";
+  home.file.".local/bin/hindsight-memory".text = lib.mkForce ''
+    #!${pkgs.runtimeShell}
+    exec ${pkgs.nodejs}/bin/node ${hindsightClient}/hindsight-memory.mjs "$@"
+  '';
 
   home.packages = [
     pkgs.awscli2
