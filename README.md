@@ -110,6 +110,40 @@ explicitly because a user-profile Globus CLI can shadow it. BRIM's coordinator
 uses a separate patched virtual environment; no Globus logout or consent
 revocation is part of this rollout. Record the prior generation for rollback.
 
+## Server security baseline
+
+Oppy, Spirit, and Karkinos use a default-deny IPv4/IPv6 host firewall, including
+on Tailscale. SSH remains available on port 22 for key-based recovery; password
+and keyboard-interactive authentication are disabled. SSH agent forwarding is
+off by default; explicit personal host overrides remain the user's choice.
+Use SSH port forwarding for local notebooks, language servers, and Ollama.
+
+Web ingress across the tailnet uses nginx on port 80. Oppy additionally allows
+its HTTPS Serve endpoint and existing VM port 8888; Spirit allows Syncthing on
+22000. Oppy's NFS/RPC ports are restricted to Spirit's InfiniBand source address,
+and private application origins to Karkinos. The firewall does not flush
+Tailscale/libvirt tables or change forwarded VM traffic. Rootful Podman and
+system libvirt management require administrator membership; regular users retain
+rootless Podman without privileged supplementary groups.
+
+Security packages are selected separately from the host/kernel and application
+runtime pins in `machines/common/server-hardening.nix`: nginx 1.30.9, OpenSSH
+10.6p2, and Tailscale 1.106.3. Update the dedicated `nixpkgs-security` input and
+nginx source hash as advisories require; rebuilding an old lock is not patching.
+No unattended system switching or automatic reboot is enabled by this change.
+
+Run `bash tests/server-hardening.sh` to check all three policies, or pass a flake
+reference and host names to check a reproduced deployment source. Before a live
+switch, review `dry-activate`, preserve existing runtime overrides and account
+UIDs, arm a timed rollback, and verify a fresh SSH connection, NFS, and private
+ingress before cancelling rollback. Do not deploy unrelated dirty-checkout work.
+
+Run `nix build .#checks.x86_64-linux.deployment-preservation --no-link` to
+check Spirit's preserved account/key/UID, Oppy's personal activation safeguards,
+and Karkinos's GUID-verified ZFS import and Ollama mount ordering. These checks
+complement, rather than replace, comparison against each host's active source
+and a privileged dry-activation before deployment.
+
 ## Updating your own home-manager profile
 
 ### Optional shell history tooling
