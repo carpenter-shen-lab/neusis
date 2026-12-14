@@ -87,13 +87,7 @@ rec {
           shell = pkgs.${regularConfig.shell};
           description = regularConfig.fullName;
           uid = regularConfig.uid or null;
-          extraGroups = [
-            "libvirtd"
-            "qemu-libvirtd"
-            "input"
-            "podman"
-            "docker"
-          ];
+          extraGroups = regularConfig.extraGroups or [ ];
           openssh.authorizedKeys.keyFiles = regularConfig.sshKeys;
         };
 
@@ -110,11 +104,7 @@ rec {
           isNormalUser = true;
           shell = pkgs.${guestConfig.shell};
           description = guestConfig.fullName;
-          extraGroups = [
-            "input"
-            "podman"
-            "docker"
-          ];
+          extraGroups = [ ];
           openssh.authorizedKeys.keyFiles = guestConfig.sshKeys;
         };
 

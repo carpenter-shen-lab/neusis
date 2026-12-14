@@ -5,6 +5,7 @@
     # Nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-security.url = "github:NixOS/nixpkgs/f13cc2263db2091fb4650f8029eb334455cbde33";
     nixpkgs-ollama.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-atuin.url = "github:nixos/nixpkgs/103ab010c78eba0117a5ab6ad392887bdb4b653e";
 
