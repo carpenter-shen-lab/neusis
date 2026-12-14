@@ -18,7 +18,7 @@ in
   users.users.skhosravi.extraGroups = lib.mkForce [ "imaging" ];
 
   system.preSwitchChecks.spirit-skhosravi-uid = ''
-    if ! passwd=$(${pkgs.glibc.bin}/bin/getent passwd) || ! ${pkgs.gawk}/bin/awk -F: '
+    if ! passwd=$(${pkgs.glibc.getent}/bin/getent passwd) || ! ${pkgs.gawk}/bin/awk -F: '
       $1 == "skhosravi" || $3 == ${toString uid} {
         matches++
         if ($1 != "skhosravi" || $3 != ${toString uid}) mismatch = 1
