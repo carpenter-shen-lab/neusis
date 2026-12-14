@@ -92,6 +92,15 @@
 
   regulars = [
     {
+      username = "skhosravi";
+      uid = 1213;
+      fullName = "Sara Khosravi";
+      shell = "zsh";
+      extraGroups = [ ];
+      sshKeys = [ ../homes/skhosravi/id_rsa.pub ];
+      homeModules.spirit = [ ../homes/skhosravi/machines/spirit.nix ];
+    }
+    {
       username = "blye";
       fullName = "Bryan Lye";
       shell = "zsh";
