@@ -37,7 +37,6 @@
     ../common/substituters.nix
     ../common/virtualization.nix
     ../common/input_device.nix
-    ../common/ssh.nix
     ../common/us_eng.nix
     ../common/nosleep.nix
     ../common/nix.nix

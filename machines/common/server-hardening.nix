@@ -22,8 +22,29 @@ let
 in
 {
   services.nginx.package = lib.mkForce nginx;
-  services.openssh.package = securityPkgs.openssh;
-  programs.ssh.package = securityPkgs.openssh;
+  services.openssh = {
+    enable = true;
+    package = securityPkgs.openssh;
+    settings = {
+      PermitRootLogin = "no";
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      StreamLocalBindUnlink = "yes";
+      GatewayPorts = "no";
+      X11Forwarding = true;
+    };
+    extraConfig = ''
+      Match Group wheel
+          KbdInteractiveAuthentication yes
+    '';
+  };
+  programs.ssh = {
+    package = securityPkgs.openssh;
+    extraConfig = ''
+      Host *
+          ForwardAgent no
+    '';
+  };
   services.tailscale.package = securityPkgs.tailscale;
 
   networking.nftables.enable = true;

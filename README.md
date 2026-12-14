@@ -113,9 +113,11 @@ revocation is part of this rollout. Record the prior generation for rollback.
 ## Server security baseline
 
 Oppy, Spirit, and Karkinos use a default-deny IPv4/IPv6 host firewall, including
-on Tailscale. SSH remains available on port 22 for key-based recovery; password
-and keyboard-interactive authentication are disabled. SSH agent forwarding is
-off by default; explicit personal host overrides remain the user's choice.
+on Tailscale. SSH remains available on port 22. Non-admins must use keys; `wheel`
+administrators can also use PAM keyboard-interactive authentication for recovery.
+Direct SSH password authentication and root login are disabled. SSH agent
+forwarding is off by default; explicit personal host overrides remain the user's
+choice. This baseline does not change Chiral's SSH policy.
 Use SSH port forwarding for local notebooks, language servers, and Ollama.
 
 Web ingress across the tailnet uses nginx on port 80. Oppy additionally allows
@@ -135,8 +137,9 @@ No unattended system switching or automatic reboot is enabled by this change.
 Run `bash tests/server-hardening.sh` to check all three policies, or pass a flake
 reference and host names to check a reproduced deployment source. Before a live
 switch, review `dry-activate`, preserve existing runtime overrides and account
-UIDs, arm a timed rollback, and verify a fresh SSH connection, NFS, and private
-ingress before cancelling rollback. Do not deploy unrelated dirty-checkout work.
+UIDs, and arm a timed rollback. Verify a fresh key login, an administrator's
+keyboard-interactive fallback, NFS, and private ingress before cancelling
+rollback. Do not deploy unrelated dirty-checkout work.
 
 Run `nix build .#checks.x86_64-linux.deployment-preservation --no-link` to
 check Spirit's preserved account/key/UID, Oppy's personal activation safeguards,

@@ -14,7 +14,7 @@ for host in $hosts; do
     };
     ssh = config.services.openssh.settings;
     sshRecovery = {
-      inherit (config.services.openssh) enable ports;
+      inherit (config.services.openssh) enable ports extraConfig;
     };
     sshClient = config.programs.ssh.extraConfig;
     podman = config.systemd.sockets.podman.socketConfig;
@@ -44,8 +44,12 @@ for host in $hosts; do
       (if $host == "oppy" then [80,443,8888]
        elif $host == "spirit" then [80,22000] else [80] end) and
     (.firewall.rules | contains("policy drop;")) and
-    .sshRecovery == {enable:true,ports:[22]} and
+    .sshRecovery.enable and .sshRecovery.ports == [22] and
+    (.sshRecovery.extraConfig | split("\n") | map(sub("^ +"; "")) |
+      [.[] | select(test("^(Match |KbdInteractiveAuthentication |PasswordAuthentication )"))]) ==
+      ["Match Group wheel", "KbdInteractiveAuthentication yes"] and
     .ssh.PermitRootLogin == "no" and
+    .ssh.UsePAM == true and
     .ssh.PasswordAuthentication == false and
     .ssh.KbdInteractiveAuthentication == false and
     .ssh.GatewayPorts == "no" and
