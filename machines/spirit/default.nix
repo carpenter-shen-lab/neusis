@@ -45,6 +45,7 @@
     outputs.nixosModules.zfs
     ../common/sudo.nix
     ../common/security.nix
+    ../common/user-manager-restart.nix
   ];
 
   neusis.tailscale = {
