@@ -19,6 +19,7 @@
     ./packages.nix
     ./services.nix
     ./ollama.nix
+    ./attic.nix
     ./user-resource-limits.nix
 
     # Deployment configs
