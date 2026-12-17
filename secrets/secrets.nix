@@ -75,3 +75,4 @@ in
     oppy
   ];
 }
+// import ./attic.nix { inherit users machines spirit; }

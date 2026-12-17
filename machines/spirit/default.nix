@@ -47,6 +47,7 @@
     ../common/sudo.nix
     ../common/security.nix
     ../common/user-manager-restart.nix
+    ../common/attic.nix
   ];
 
   neusis.tailscale = {
