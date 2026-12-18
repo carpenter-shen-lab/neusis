@@ -3,14 +3,14 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: scripts/attic-secrets.sh [--rotate] [--plain DIR]
+Usage: scripts/cache-secrets.sh [--rotate] [--plain DIR]
 
-Creates the attic cache's secrets with agenix, from the recipients in secrets/secrets.nix:
-  secrets/spirit/atticd.env.age         the server's token key
-  secrets/common/attic-signing-key.age  the cache's signing key
-  secrets/common/attic-push-token.age   the machines' push token
-  secrets/attic/users/<user>.age        a pull/push token per lab user, for that user only
-and machines/common/attic-signing-key.pub.
+Creates the caches' secrets with age, from the recipients in secrets/secrets.nix:
+  secrets/common/harmonia-signing-key.age  harmonia's signing key (every machine)
+  secrets/spirit/atticd.env.age            attic's token key
+  secrets/common/attic-signing-key.age     attic's signing key
+  secrets/attic/users/<user>.age           an attic pull/push token per lab user, for that user only
+and machines/common/{harmonia,attic}-signing-key.pub.
 
 Run again after users change: it keeps the server and signing keys and mints the
 missing user tokens (decrypting the server key with your agenix identity).
@@ -58,10 +58,11 @@ if [ -z "$plain" ] && [ -z "$rotate" ] && [ -f secrets/spirit/atticd.env.age ]; 
 else
   printf 'ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64="%s"\n' \
     "$(openssl genrsa -traditional 4096 | base64 -w0)" >"$tmp/atticd.env"
-  nix --extra-experimental-features nix-command key generate-secret --key-name neusis >"$tmp/attic-signing-key"
-  nix --extra-experimental-features nix-command key convert-secret-to-public \
-    <"$tmp/attic-signing-key" >"$tmp/attic-signing-key.pub"
 fi
+keypair() {
+  nix --extra-experimental-features nix-command key generate-secret --key-name "$1" >"$tmp/$2"
+  nix --extra-experimental-features nix-command key convert-secret-to-public <"$tmp/$2" >"$tmp/$2.pub"
+}
 
 cat >"$tmp/atticd.toml" <<'EOF'
 listen = "[::]:8080"
@@ -99,17 +100,19 @@ put() {
   echo "wrote $2"
 }
 
+signing() {
+  keypair "$1" "$2-signing-key"
+  put "$tmp/$2-signing-key" "common/$2-signing-key.age"
+  cp -f "$tmp/$2-signing-key.pub" "${plain:-machines/common}/$2-signing-key.pub"
+  echo "wrote $2-signing-key.pub: $(cat "$tmp/$2-signing-key.pub")"
+}
+
+if [ -n "$fresh" ] || [ ! -f secrets/common/harmonia-signing-key.age ]; then
+  signing neusis-harmonia harmonia
+fi
 if [ -n "$fresh" ]; then
   put "$tmp/atticd.env" spirit/atticd.env.age
-  put "$tmp/attic-signing-key" common/attic-signing-key.age
-  token cslab-machines >"$tmp/push-token"
-  put "$tmp/push-token" common/attic-push-token.age
-  if [ -n "$plain" ]; then
-    cp -f "$tmp/attic-signing-key.pub" "$plain/attic-signing-key.pub"
-  else
-    cp -f "$tmp/attic-signing-key.pub" machines/common/attic-signing-key.pub
-  fi
-  echo "wrote attic-signing-key.pub: $(cat "$tmp/attic-signing-key.pub")"
+  signing neusis attic
 fi
 
 for user in $users; do

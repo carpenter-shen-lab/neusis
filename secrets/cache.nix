@@ -36,7 +36,7 @@ in
 {
   "spirit/atticd.env.age".publicKeys = users ++ [ spirit ];
   "common/attic-signing-key.age".publicKeys = users ++ [ spirit ];
-  "common/attic-push-token.age".publicKeys = users ++ machines;
+  "common/harmonia-signing-key.age".publicKeys = users ++ machines;
 }
 // builtins.listToAttrs (
   map (name: {

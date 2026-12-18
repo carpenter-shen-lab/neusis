@@ -61,6 +61,7 @@ in
       tailscale0 = {
         allowedTCPPorts = [
           80
+          5000
         ]
         ++ lib.optionals isOppy [
           443
