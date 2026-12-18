@@ -9,11 +9,13 @@ Creates the caches' secrets with age, from the recipients in secrets/secrets.nix
   secrets/common/harmonia-signing-key.age  harmonia's signing key (every machine)
   secrets/spirit/atticd.env.age            attic's token key
   secrets/common/attic-signing-key.age     attic's signing key
-  secrets/attic/users/<user>.age           an attic pull/push token per lab user, for that user only
+  secrets/attic/users/<user>.age           an attic token per lab user, for that user only: pull and
+                                           push to neusis, or for admins create, pull and push any cache
 and machines/common/{harmonia,attic}-signing-key.pub.
 
 Run again after users change: it keeps the server and signing keys and mints the
-missing user tokens (decrypting the server key with your agenix identity).
+missing user tokens (decrypting the server key with your agenix identity). To give a user
+new rights (made admin, say), delete their token and run it again.
   --rotate     new keys and tokens for everything; every old token stops working
   --plain DIR  write everything unencrypted to DIR instead (for tests)
 EOF
@@ -80,8 +82,14 @@ EOF
 set -a
 . "$tmp/atticd.env"
 set +a
+admins=$(nix eval --json -f secrets/cache-users.nix admins | jq -r '.[]')
 token() {
-  atticadm -f "$tmp/atticd.toml" make-token --sub "$1" --validity "$validity" --pull neusis --push neusis
+  if printf '%s\n' "$admins" | grep -qx "$1"; then
+    set -- "$1" --pull '*' --push '*' --create-cache '*'
+  else
+    set -- "$1" --pull neusis --push neusis
+  fi
+  atticadm -f "$tmp/atticd.toml" make-token --sub "$@" --validity "$validity"
 }
 
 put() {
