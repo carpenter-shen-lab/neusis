@@ -61,12 +61,16 @@ in
       tailscale0 = {
         allowedTCPPorts = [
           80
+          5000
         ]
         ++ lib.optionals isOppy [
           443
           8888
         ]
-        ++ lib.optional isSpirit 22000;
+        ++ lib.optionals isSpirit [
+          8080
+          22000
+        ];
       };
     };
     extraInputRules = lib.optionalString isOppy ''

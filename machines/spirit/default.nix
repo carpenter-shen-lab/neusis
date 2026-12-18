@@ -19,6 +19,7 @@
     ./packages.nix
     ./services.nix
     ./ollama.nix
+    ./attic.nix
     ./user-resource-limits.nix
 
     # Deployment configs
@@ -46,6 +47,7 @@
     ../common/sudo.nix
     ../common/security.nix
     ../common/user-manager-restart.nix
+    ../common/cache.nix
   ];
 
   neusis.tailscale = {
